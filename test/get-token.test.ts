@@ -4,8 +4,10 @@ import { URL } from 'url';
 import { AddressInfo } from 'net';
 import got from 'got';
 import anyBody = require('body/any');
-import typeis = require('type-is');
+import { TypeIs } from 'type-is';
 import { getToken } from '../src';
+
+const urlencoded = new TypeIs(['urlencoded']);
 
 const start = (server: Server): Promise<string> =>
   new Promise((resolve) =>
@@ -29,7 +31,7 @@ const handler = (req: IncomingMessage, res: ServerResponse) => {
           req.headers,
           query,
           body as Record<string, string>,
-          !!typeis.is(req.headers['content-type'] as string, ['urlencoded']),
+          urlencoded.request(req) !== undefined,
         ),
       );
     } catch (e) {
