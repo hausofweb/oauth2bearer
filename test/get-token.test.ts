@@ -54,7 +54,9 @@ describe('get-token', () => {
   });
 
   it('should fail when there are no tokens', async () => {
-    await expect(got(url)).rejects.toThrow('Response code 401 (Unauthorized)');
+    await expect(got(url)).rejects.toMatchObject({
+      response: { statusCode: 401 },
+    });
   });
 
   it('should get the token from the header', async () => {
@@ -86,7 +88,7 @@ describe('get-token', () => {
           authorization: 'foo token',
         },
       }),
-    ).rejects.toThrow('Response code 401 (Unauthorized)');
+    ).rejects.toMatchObject({ response: { statusCode: 401 } });
   });
 
   it('should fail for empty header', async () => {
@@ -96,7 +98,7 @@ describe('get-token', () => {
           authorization: 'Bearer ',
         },
       }),
-    ).rejects.toThrow('Response code 401 (Unauthorized)');
+    ).rejects.toMatchObject({ response: { statusCode: 401 } });
   });
 
   it('should get the token from the query string', async () => {
@@ -134,7 +136,7 @@ describe('get-token', () => {
         method: 'POST',
         json: { access_token: 'token' },
       }),
-    ).rejects.toThrow('Response code 401 (Unauthorized)');
+    ).rejects.toMatchObject({ response: { statusCode: 401 } });
   });
 
   it('should succeed to get the token from request payload for GETs', async () => {
@@ -156,8 +158,11 @@ describe('get-token', () => {
           authorization: 'Bearer token',
         },
       }),
-    ).rejects.toThrow(
-      'Response code 400 (More than one method used for authentication)',
-    );
+    ).rejects.toMatchObject({
+      response: {
+        statusCode: 400,
+        statusMessage: 'More than one method used for authentication',
+      },
+    });
   });
 });
