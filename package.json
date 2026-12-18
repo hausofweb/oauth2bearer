@@ -41,7 +41,7 @@
     "@types/node": "^26.0.0",
     "@vitest/coverage-v8": "^5.0.0",
     "body": "^5.1.0",
-    "cz-conventional-changelog": "^3.3.0",
+    "cz-conventional-changelog": "^6.0.0",
     "got": "^14.4.2",
     "husky": "^9.1.4",
     "lint-staged": "^17.7.0",
