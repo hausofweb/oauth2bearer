@@ -4,27 +4,27 @@
 import { InvalidRequestError, UnauthorizedError } from "./errors";
 
 type QueryLike = Record<string, unknown> & { access_token?: string };
+
 type BodyLike = QueryLike;
+
 type HeadersLike = Record<string, unknown> & {
   authorization?: string;
   "content-type"?: string;
 };
 
-const TOKEN_RE = /^Bearer (.+)$/i;
+const TOKEN_RE = /^Bearer (?<token>.+)$/iu;
 
 const getTokenFromHeader = (headers: HeadersLike) => {
   if (typeof headers.authorization !== "string") {
     return;
   }
-  const match = headers.authorization.match(TOKEN_RE);
-  if (!match) {
-    return;
-  }
-  return match[1];
+
+  return TOKEN_RE.exec(headers.authorization)?.groups?.token;
 };
 
 const getTokenFromQuery = (query?: QueryLike) => {
   const accessToken = query?.access_token;
+
   if (typeof accessToken === "string") {
     return accessToken;
   }
@@ -32,6 +32,7 @@ const getTokenFromQuery = (query?: QueryLike) => {
 
 const getFromBody = (body?: BodyLike, urlEncoded?: boolean) => {
   const accessToken = body?.access_token;
+
   if (typeof accessToken === "string" && urlEncoded) {
     return accessToken;
   }
@@ -65,5 +66,6 @@ export default function getToken(
     );
   }
 
+  // SAFETY: the guard above throws unless exactly one source yielded a token.
   return (fromQuery || fromBody || fromHeader) as string;
 }

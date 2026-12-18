@@ -1,47 +1,52 @@
-import { createServer, IncomingMessage, Server, ServerResponse } from "http";
-import { AddressInfo } from "net";
-import { URL } from "url";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import type { IncomingMessage, Server, ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import { URL } from "node:url";
+import { promisify } from "node:util";
 
-import got from "got";
+import { got } from "got";
 import { describe, it, beforeEach, afterEach, expect } from "vitest";
+
 import anyBody = require("body/any");
+
 import { TypeIs } from "type-is";
 
 import { getToken } from "../src";
 
 const urlencoded = new TypeIs(["urlencoded"]);
 
-const start = (server: Server): Promise<string> =>
-  new Promise((resolve) =>
-    server.listen(0, () =>
-      resolve(`http://localhost:${(server.address() as AddressInfo).port}`)
-    )
+const parseBody = promisify<IncomingMessage, ServerResponse, unknown>(anyBody);
+
+const start = async (server: Server) => {
+  server.listen(0);
+  await once(server, "listening");
+
+  // SAFETY: a server listening on a TCP port reports an AddressInfo.
+  const { port } = server.address() as AddressInfo;
+
+  return `http://localhost:${port}`;
+};
+
+const handler = async (req: IncomingMessage, res: ServerResponse) => {
+  const query = Object.fromEntries(
+    new URL(req.url ?? "/", "http://localhost").searchParams
   );
 
-const handler = (req: IncomingMessage, res: ServerResponse) => {
-  let query: Record<string, string>;
-  new URL(req.url as string, "http://localhost").searchParams.forEach(
-    (val, key) => {
-      query = query || {};
-      query[key] = val;
-    }
-  );
-  anyBody(req, res, (err, body) => {
-    try {
-      res.end(
-        getToken(
-          req.headers,
-          query,
-          body as Record<string, string>,
-          urlencoded.request(req) !== undefined
-        )
-      );
-    } catch (e) {
-      res.statusCode = e.statusCode;
-      res.statusMessage = e.message;
-      res.end();
-    }
-  });
+  // body/any rejects requests without a Content-Type; treat those as bodiless.
+  const parsed = await parseBody(req, res).catch(() => {});
+  // SAFETY: body/any parses form and JSON payloads into plain objects.
+  const body = parsed as Record<string, string> | undefined;
+
+  try {
+    res.end(
+      getToken(req.headers, query, body, urlencoded.request(req) !== undefined)
+    );
+  } catch (error) {
+    res.statusCode = error.statusCode;
+    res.statusMessage = error.message;
+    res.end();
+  }
 };
 
 describe("get-token", () => {
@@ -71,7 +76,7 @@ describe("get-token", () => {
           authorization: "Bearer token",
         },
       })
-    ).resolves.toEqual("token");
+    ).resolves.toBe("token");
   });
 
   it("should do case insensitive check for header", async () => {
@@ -82,7 +87,7 @@ describe("get-token", () => {
           authorization: "bearer token",
         },
       })
-    ).resolves.toEqual("token");
+    ).resolves.toBe("token");
   });
 
   it("should fail for malformed header", async () => {
@@ -111,7 +116,7 @@ describe("get-token", () => {
         resolveBodyOnly: true,
         searchParams: { access_token: "token" },
       })
-    ).resolves.toEqual("token");
+    ).resolves.toBe("token");
   });
 
   it("should succeed to get the token from the query string for POST requests", async () => {
@@ -121,7 +126,7 @@ describe("get-token", () => {
         method: "POST",
         searchParams: { access_token: "token" },
       })
-    ).resolves.toEqual("token");
+    ).resolves.toBe("token");
   });
 
   it("should get the token from the request payload", async () => {
@@ -131,7 +136,7 @@ describe("get-token", () => {
         method: "POST",
         form: { access_token: "token" },
       })
-    ).resolves.toEqual("token");
+    ).resolves.toBe("token");
   });
 
   it("should fail to get the token from JSON request payload", async () => {
@@ -151,7 +156,7 @@ describe("get-token", () => {
         method: "GET",
         form: { access_token: "token" },
       })
-    ).resolves.toEqual("token");
+    ).resolves.toBe("token");
   });
 
   it("should fail if more than one method is used", async () => {
