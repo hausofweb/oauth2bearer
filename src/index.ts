@@ -1,3 +1,3 @@
-export * from "./errors";
+export * from "./errors.js";
 
-export { default as getToken } from "./get-token";
+export { default as getToken } from "./get-token.js";

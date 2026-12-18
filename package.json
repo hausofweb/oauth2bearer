@@ -29,7 +29,7 @@
     "test": "vitest run --coverage",
     "check": "ultracite check",
     "fix": "ultracite fix",
-    "build": "tsup",
+    "build": "tsup && tsc --emitDeclarationOnly",
     "commit": "cz",
     "prepare": "husky"
   },
