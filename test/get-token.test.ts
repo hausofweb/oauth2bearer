@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { URL } from "node:url";
 import { promisify } from "node:util";
 
-import { got } from "got";
+import got from "got";
 import { describe, it, beforeEach, afterEach, expect } from "vitest";
 
 import anyBody = require("body/any");
