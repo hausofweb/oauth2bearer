@@ -191,9 +191,9 @@ importers:
       '@commitlint/config-conventional':
         specifier: ^21.0.0
         version: 21.3.0
-      '@tsconfig/node18':
-        specifier: ^18.2.0
-        version: 18.2.8
+      '@tsconfig/node20':
+        specifier: ^20.1.0
+        version: 20.1.11
       '@types/body':
         specifier: ^5.1.4
         version: 5.1.4
@@ -1325,8 +1325,8 @@ packages:
     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
     engines: {node: '>=18'}
 
-  '@tsconfig/node18@18.2.8':
-    resolution: {integrity: sha512-bxn9vGVfFpyb0cv2JMvTdcfC16kiJy+4p88Ffi9vb4FAmNvhMiMW4BjMlVGEUvrtgDe9DcxPDAoOAcFJBW96IA==}
+  '@tsconfig/node20@20.1.11':
+    resolution: {integrity: sha512-QVKMhWQl38o/z1+O6xAFjpYhmUi6a/WLuCDiwKOmRSw8MaI/RrV7LwQAjl87cX0GUdu3c0kzmIsOaycXko+iHQ==}
 
   '@types/body@5.1.4':
     resolution: {integrity: sha512-z84LauGAGEIHg1juZOnnmf4CJaQlj5m1Zdb+2cC4Ezub0oT2ZrJxVK1blHOUJ/uVoi0Hqw+LhFgYHurwaCeang==}
@@ -4122,7 +4122,7 @@ snapshots:
 
   '@sindresorhus/merge-streams@4.0.0': {}
 
-  '@tsconfig/node18@18.2.8': {}
+  '@tsconfig/node20@20.1.11': {}
 
   '@types/body@5.1.4':
     dependencies:
