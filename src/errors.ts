@@ -14,7 +14,7 @@ export class UnauthorizedError extends Error {
 
   constructor(message = "Unauthorized") {
     super(message);
-    this.name = this.constructor.name;
+    this.name = "UnauthorizedError";
   }
 }
 
@@ -31,6 +31,7 @@ export class InvalidRequestError extends UnauthorizedError {
 
   constructor(message = "Invalid Request") {
     super(message);
+    this.name = "InvalidRequestError";
     this.headers = getHeaders(this.code, this.message);
   }
 }
@@ -46,6 +47,7 @@ export class InvalidTokenError extends UnauthorizedError {
 
   constructor(message = "Invalid Token") {
     super(message);
+    this.name = "InvalidTokenError";
     this.headers = getHeaders(this.code, this.message);
   }
 }
@@ -61,14 +63,15 @@ export class InsufficientScopeError extends UnauthorizedError {
 
   constructor(scopes?: string[], message = "Insufficient Scope") {
     super(message);
+    this.name = "InsufficientScopeError";
     this.headers = getHeaders(this.code, this.message, scopes);
   }
 }
 
 // Generate a response header per https://tools.ietf.org/html/rfc6750#section-3
 const getHeaders = (error: string, description: string, scopes?: string[]) => ({
-  "WWW-Authenticate": `Bearer realm="api", error="${error}", error_description="${description.replace(
-    /"/g,
+  "WWW-Authenticate": `Bearer realm="api", error="${error}", error_description="${description.replaceAll(
+    '"',
     "'"
   )}"${(scopes && `, scope="${scopes.join(" ")}"`) || ""}`,
 });
