@@ -1,28 +1,30 @@
-import { describe, it, beforeEach, afterEach, expect } from 'vitest';
-import { createServer, IncomingMessage, Server, ServerResponse } from 'http';
-import { URL } from 'url';
-import { AddressInfo } from 'net';
-import got from 'got';
-import anyBody = require('body/any');
-import { TypeIs } from 'type-is';
-import { getToken } from '../src';
+import { createServer, IncomingMessage, Server, ServerResponse } from "http";
+import { AddressInfo } from "net";
+import { URL } from "url";
 
-const urlencoded = new TypeIs(['urlencoded']);
+import got from "got";
+import { describe, it, beforeEach, afterEach, expect } from "vitest";
+import anyBody = require("body/any");
+import { TypeIs } from "type-is";
+
+import { getToken } from "../src";
+
+const urlencoded = new TypeIs(["urlencoded"]);
 
 const start = (server: Server): Promise<string> =>
   new Promise((resolve) =>
     server.listen(0, () =>
-      resolve(`http://localhost:${(server.address() as AddressInfo).port}`),
-    ),
+      resolve(`http://localhost:${(server.address() as AddressInfo).port}`)
+    )
   );
 
 const handler = (req: IncomingMessage, res: ServerResponse) => {
   let query: Record<string, string>;
-  new URL(req.url as string, 'http://localhost').searchParams.forEach(
+  new URL(req.url as string, "http://localhost").searchParams.forEach(
     (val, key) => {
       query = query || {};
       query[key] = val;
-    },
+    }
   );
   anyBody(req, res, (err, body) => {
     try {
@@ -31,8 +33,8 @@ const handler = (req: IncomingMessage, res: ServerResponse) => {
           req.headers,
           query,
           body as Record<string, string>,
-          urlencoded.request(req) !== undefined,
-        ),
+          urlencoded.request(req) !== undefined
+        )
       );
     } catch (e) {
       res.statusCode = e.statusCode;
@@ -42,7 +44,7 @@ const handler = (req: IncomingMessage, res: ServerResponse) => {
   });
 };
 
-describe('get-token', () => {
+describe("get-token", () => {
   let server: Server;
   let url: string;
 
@@ -55,115 +57,115 @@ describe('get-token', () => {
     server.close();
   });
 
-  it('should fail when there are no tokens', async () => {
+  it("should fail when there are no tokens", async () => {
     await expect(got(url)).rejects.toMatchObject({
       response: { statusCode: 401 },
     });
   });
 
-  it('should get the token from the header', async () => {
+  it("should get the token from the header", async () => {
     await expect(
       got(url, {
         resolveBodyOnly: true,
         headers: {
-          authorization: 'Bearer token',
+          authorization: "Bearer token",
         },
-      }),
-    ).resolves.toEqual('token');
+      })
+    ).resolves.toEqual("token");
   });
 
-  it('should do case insensitive check for header', async () => {
+  it("should do case insensitive check for header", async () => {
     await expect(
       got(url, {
         resolveBodyOnly: true,
         headers: {
-          authorization: 'bearer token',
+          authorization: "bearer token",
         },
-      }),
-    ).resolves.toEqual('token');
+      })
+    ).resolves.toEqual("token");
   });
 
-  it('should fail for malformed header', async () => {
+  it("should fail for malformed header", async () => {
     await expect(
       got(url, {
         headers: {
-          authorization: 'foo token',
+          authorization: "foo token",
         },
-      }),
+      })
     ).rejects.toMatchObject({ response: { statusCode: 401 } });
   });
 
-  it('should fail for empty header', async () => {
+  it("should fail for empty header", async () => {
     await expect(
       got(url, {
         headers: {
-          authorization: 'Bearer ',
+          authorization: "Bearer ",
         },
-      }),
+      })
     ).rejects.toMatchObject({ response: { statusCode: 401 } });
   });
 
-  it('should get the token from the query string', async () => {
+  it("should get the token from the query string", async () => {
     await expect(
       got(url, {
         resolveBodyOnly: true,
-        searchParams: { access_token: 'token' },
-      }),
-    ).resolves.toEqual('token');
+        searchParams: { access_token: "token" },
+      })
+    ).resolves.toEqual("token");
   });
 
-  it('should succeed to get the token from the query string for POST requests', async () => {
+  it("should succeed to get the token from the query string for POST requests", async () => {
     await expect(
       got(url, {
         resolveBodyOnly: true,
-        method: 'POST',
-        searchParams: { access_token: 'token' },
-      }),
-    ).resolves.toEqual('token');
+        method: "POST",
+        searchParams: { access_token: "token" },
+      })
+    ).resolves.toEqual("token");
   });
 
-  it('should get the token from the request payload', async () => {
+  it("should get the token from the request payload", async () => {
     await expect(
       got(url, {
         resolveBodyOnly: true,
-        method: 'POST',
-        form: { access_token: 'token' },
-      }),
-    ).resolves.toEqual('token');
+        method: "POST",
+        form: { access_token: "token" },
+      })
+    ).resolves.toEqual("token");
   });
 
-  it('should fail to get the token from JSON request payload', async () => {
+  it("should fail to get the token from JSON request payload", async () => {
     await expect(
       got(url, {
-        method: 'POST',
-        json: { access_token: 'token' },
-      }),
+        method: "POST",
+        json: { access_token: "token" },
+      })
     ).rejects.toMatchObject({ response: { statusCode: 401 } });
   });
 
-  it('should succeed to get the token from request payload for GETs', async () => {
+  it("should succeed to get the token from request payload for GETs", async () => {
     await expect(
       got(url, {
         resolveBodyOnly: true,
         allowGetBody: true,
-        method: 'GET',
-        form: { access_token: 'token' },
-      }),
-    ).resolves.toEqual('token');
+        method: "GET",
+        form: { access_token: "token" },
+      })
+    ).resolves.toEqual("token");
   });
 
-  it('should fail if more than one method is used', async () => {
+  it("should fail if more than one method is used", async () => {
     await expect(
       got(url, {
-        searchParams: { access_token: 'token' },
+        searchParams: { access_token: "token" },
         headers: {
-          authorization: 'Bearer token',
+          authorization: "Bearer token",
         },
-      }),
+      })
     ).rejects.toMatchObject({
       response: {
         statusCode: 400,
-        statusMessage: 'More than one method used for authentication',
+        statusMessage: "More than one method used for authentication",
       },
     });
   });
