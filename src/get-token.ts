@@ -1,38 +1,39 @@
 /**
  * Get a Bearer Token from a request per https://tools.ietf.org/html/rfc6750#section-2
  */
-import { InvalidRequestError, UnauthorizedError } from './errors';
+import { InvalidRequestError, UnauthorizedError } from "./errors";
 
 type QueryLike = Record<string, unknown> & { access_token?: string };
+
 type BodyLike = QueryLike;
+
 type HeadersLike = Record<string, unknown> & {
   authorization?: string;
-  'content-type'?: string;
+  "content-type"?: string;
 };
 
-const TOKEN_RE = /^Bearer (.+)$/i;
+const TOKEN_RE = /^Bearer (?<token>.+)$/iu;
 
 const getTokenFromHeader = (headers: HeadersLike) => {
-  if (typeof headers.authorization !== 'string') {
+  if (typeof headers.authorization !== "string") {
     return;
   }
-  const match = headers.authorization.match(TOKEN_RE);
-  if (!match) {
-    return;
-  }
-  return match[1];
+
+  return TOKEN_RE.exec(headers.authorization)?.groups?.token;
 };
 
 const getTokenFromQuery = (query?: QueryLike) => {
   const accessToken = query?.access_token;
-  if (typeof accessToken === 'string') {
+
+  if (typeof accessToken === "string") {
     return accessToken;
   }
 };
 
 const getFromBody = (body?: BodyLike, urlEncoded?: boolean) => {
   const accessToken = body?.access_token;
-  if (typeof accessToken === 'string' && urlEncoded) {
+
+  if (typeof accessToken === "string" && urlEncoded) {
     return accessToken;
   }
 };
@@ -61,9 +62,10 @@ export default function getToken(
 
   if (+!!fromQuery + +!!fromBody + +!!fromHeader > 1) {
     throw new InvalidRequestError(
-      'More than one method used for authentication'
+      "More than one method used for authentication"
     );
   }
 
+  // SAFETY: the guard above throws unless exactly one source yielded a token.
   return (fromQuery || fromBody || fromHeader) as string;
 }

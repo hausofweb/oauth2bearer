@@ -10,11 +10,11 @@
 export class UnauthorizedError extends Error {
   status = 401;
   statusCode = 401;
-  headers = { 'WWW-Authenticate': 'Bearer realm="api"' };
+  headers = { "WWW-Authenticate": 'Bearer realm="api"' };
 
-  constructor(message = 'Unauthorized') {
+  constructor(message = "Unauthorized") {
     super(message);
-    this.name = this.constructor.name;
+    this.name = "UnauthorizedError";
   }
 }
 
@@ -25,12 +25,13 @@ export class UnauthorizedError extends Error {
  * token, or is otherwise malformed.
  */
 export class InvalidRequestError extends UnauthorizedError {
-  code = 'invalid_request';
+  code = "invalid_request";
   status = 400;
   statusCode = 400;
 
-  constructor(message = 'Invalid Request') {
+  constructor(message = "Invalid Request") {
     super(message);
+    this.name = "InvalidRequestError";
     this.headers = getHeaders(this.code, this.message);
   }
 }
@@ -40,12 +41,13 @@ export class InvalidRequestError extends UnauthorizedError {
  * invalid for other reasons.
  */
 export class InvalidTokenError extends UnauthorizedError {
-  code = 'invalid_token';
+  code = "invalid_token";
   status = 401;
   statusCode = 401;
 
-  constructor(message = 'Invalid Token') {
+  constructor(message = "Invalid Token") {
     super(message);
+    this.name = "InvalidTokenError";
     this.headers = getHeaders(this.code, this.message);
   }
 }
@@ -55,20 +57,21 @@ export class InvalidTokenError extends UnauthorizedError {
  * access token.
  */
 export class InsufficientScopeError extends UnauthorizedError {
-  code = 'insufficient_scope';
+  code = "insufficient_scope";
   status = 403;
   statusCode = 403;
 
-  constructor(scopes?: string[], message = 'Insufficient Scope') {
+  constructor(scopes?: string[], message = "Insufficient Scope") {
     super(message);
+    this.name = "InsufficientScopeError";
     this.headers = getHeaders(this.code, this.message, scopes);
   }
 }
 
 // Generate a response header per https://tools.ietf.org/html/rfc6750#section-3
 const getHeaders = (error: string, description: string, scopes?: string[]) => ({
-  'WWW-Authenticate': `Bearer realm="api", error="${error}", error_description="${description.replace(
-    /"/g,
-    "'",
-  )}"${(scopes && `, scope="${scopes.join(' ')}"`) || ''}`,
+  "WWW-Authenticate": `Bearer realm="api", error="${error}", error_description="${description.replaceAll(
+    '"',
+    "'"
+  )}"${(scopes && `, scope="${scopes.join(" ")}"`) || ""}`,
 });
