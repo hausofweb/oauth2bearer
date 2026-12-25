@@ -1,39 +1,4 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "group:allNonMajor"],
-  "schedule": ["* * * * *"],
-  "minimumReleaseAge": "7 days",
-  "prConcurrentLimit": 5,
-  "prHourlyLimit": 2,
-  "rebaseWhen": "behind-base-branch",
-  "postUpdateOptions": ["pnpmDedupe"],
-  "labels": ["dependencies"],
-  "semanticCommits": "enabled",
-  "semanticCommitType": "fix",
-  "packageRules": [
-    {
-      "matchDepTypes": ["devDependencies"],
-      "semanticCommitType": "chore"
-    },
-    {
-      "matchUpdateTypes": ["minor", "patch", "digest", "pin"],
-      "matchCurrentVersion": "!/^v?0\\./",
-      "automerge": true,
-      "automergeType": "pr",
-      "platformAutomerge": true
-    },
-    {
-      "matchUpdateTypes": ["minor", "patch"],
-      "matchCurrentVersion": "/^v?0\\./",
-      "groupName": null
-    },
-    {
-      "matchUpdateTypes": ["major"],
-      "automerge": false
-    },
-    {
-      "matchDepTypes": ["packageManager"],
-      "automerge": false
-    }
-  ]
+  "extends": ["github>hausofweb/renovate-config"]
 }
