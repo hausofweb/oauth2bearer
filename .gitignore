@@ -3,3 +3,6 @@ coverage
 node_modules
 .env
 .DS_Store
+
+# claude code
+.claude/worktrees/
