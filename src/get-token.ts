@@ -41,10 +41,10 @@ const getFromBody = (body?: BodyLike, urlEncoded?: boolean) => {
 /**
  * Get a Bearer Token from a request.
  *
- * @param headers An object containing the request headers, usually `req.headers`.
- * @param query An object containing the request query parameters, usually `req.query`.
- * @param body An object containing the request payload, usually `req.body` or `req.payload`.
- * @param urlEncoded true if the request's Content-Type is `application/x-www-form-urlencoded`.
+ * @param headers - An object containing the request headers, usually `req.headers`.
+ * @param query - An object containing the request query parameters, usually `req.query`.
+ * @param body - An object containing the request payload, usually `req.body` or `req.payload`.
+ * @param urlEncoded - true if the request's Content-Type is `application/x-www-form-urlencoded`.
  */
 export default function getToken(
   headers: HeadersLike,
